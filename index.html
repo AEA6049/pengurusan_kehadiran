@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Chart.js & Plugin DataLabels untuk label peratusan pada graf -->
+  <!-- Chart.js & Plugin DataLabels untuk label persentase di atas titik grafik -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
   <style>
@@ -108,20 +108,6 @@
       letter-spacing: 0.04em;
     }
 
-    /* BAR MAKLUMAT CETAKAN (HANYA PAPAR DALAM PDF) */
-    .print-meta-bar {
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--primary-dark);
-    }
-
     /* CARD BASE */
     .card {
       background: var(--bg-card);
@@ -160,15 +146,11 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      transition: background 0.2s ease, transform 0.1s ease;
+      transition: background 0.2s ease;
     }
 
     .btn-print:hover {
       background-color: var(--primary-dark);
-    }
-
-    .btn-print:active {
-      transform: scale(0.98);
     }
 
     .filter-grid {
@@ -276,113 +258,7 @@
     .chart-wrapper {
       position: relative;
       width: 100%;
-      height: 280px;
-    }
-
-    /* TOP 3 RANKING CARDS */
-    .top3-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-
-    .rank-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 20px 22px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-    }
-
-    .rank-card-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--primary-dark);
-      margin-bottom: 14px;
-    }
-
-    .rank-list {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .rank-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 0;
-      border-bottom: 1px solid #f1f5f9;
-      gap: 10px;
-    }
-
-    .rank-item:last-child {
-      border-bottom: none;
-      padding-bottom: 2px;
-    }
-
-    .rank-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .rank-badge {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-
-    .rank-badge.best-1 {
-      background-color: #d99b26;
-      color: #083b4e;
-    }
-
-    .rank-badge.best-other {
-      background-color: #e2e8f0;
-      color: #334155;
-    }
-
-    .rank-badge.low-badge {
-      background-color: #fde6d2;
-      color: #b45309;
-    }
-
-    .rank-class {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--primary-dark);
-      text-transform: uppercase;
-    }
-
-    .rank-score {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--primary-mid);
-    }
-
-    .rank-score.low-score {
-      color: #d94e4e;
-    }
-
-    .rank-empty {
-      font-size: 13px;
-      color: var(--text-muted);
-      padding: 16px 0;
-      text-align: center;
-    }
-
-    /* BOTTOM GRID: TOP 3 TERENDAH + JADUAL PERINCIAN */
-    .bottom-grid {
-      display: grid;
-      grid-template-columns: 340px 1fr;
-      gap: 18px;
-      align-items: start;
+      height: 290px;
     }
 
     /* TABLE SECTION */
@@ -429,14 +305,10 @@
     }
 
     tbody td {
-      padding: 13px 16px;
-      font-size: 13.5px;
+      padding: 14px 16px;
+      font-size: 14px;
       border-bottom: 1px solid #f1f5f9;
       color: #475569;
-    }
-
-    tbody tr:last-child td {
-      border-bottom: none;
     }
 
     tbody tr:hover {
@@ -446,7 +318,7 @@
     .col-bil {
       color: #64748b;
       font-weight: 500;
-      width: 55px;
+      width: 60px;
     }
 
     .col-kelas {
@@ -466,116 +338,10 @@
       font-size: 14px;
     }
 
-    /* KAD CETAKAN LAPORAN PDF (SEDIA MASUK FAIL) */
-    .pdf-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border-color);
-      margin-bottom: 18px;
-    }
-
-    .pdf-card-title {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--primary-dark);
-      margin-bottom: 4px;
-    }
-
-    .pdf-card-subtitle {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .badge-fail {
-      background-color: #e6f0ec;
-      color: #1e463a;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 8px;
-      white-space: nowrap;
-    }
-
-    .pdf-showcase-box {
-      background-color: #f6f4ef;
-      border: 1px solid #ebe6dc;
-      border-radius: 12px;
-      padding: 20px 24px;
-      display: flex;
-      align-items: center;
-      gap: 22px;
-    }
-
-    .pdf-doc-icon {
-      width: 96px;
-      height: 112px;
-      background-color: #ffffff;
-      border: 1.5px solid #dc2626;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-shrink: 0;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .pdf-doc-icon:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 14px rgba(220, 38, 38, 0.12);
-    }
-
-    .pdf-pill {
-      background-color: #dc2626;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      padding: 5px 14px;
-      border-radius: 6px;
-    }
-
-    .pdf-doc-label {
-      font-size: 10.5px;
-      font-weight: 600;
-      color: #475569;
-    }
-
-    .pdf-showcase-content h3 {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--primary-dark);
-      margin-bottom: 6px;
-    }
-
-    .pdf-showcase-content p {
-      font-size: 13.5px;
-      color: #475569;
-      line-height: 1.6;
-    }
-
-    /* RUANGAN PENGESAHAN FAIL (HANYA PAPAR DALAM PDF) */
-    .print-signature-grid {
-      display: none;
-    }
-
-    /* RESPONSIVE */
-    @media (max-width: 980px) {
+    /* RESPONSIVE & PRINT */
+    @media (max-width: 900px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .filter-grid, .top3-grid, .bottom-grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 600px) {
-      .pdf-showcase-box {
-        flex-direction: column;
-        align-items: flex-start;
-      }
+      .filter-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 520px) {
@@ -584,139 +350,17 @@
       .chart-wrapper { height: 240px; }
     }
 
-    /* =====================================================================
-       TETAPAN CETAKAN PDF AUTO-A4 (TIDAK PERLU LARAS SAIZ KERTAS SECARA MANUAL)
-       ===================================================================== */
-    @page {
-      size: A4 portrait;
-      margin: 10mm 12mm;
-    }
-
     @media print {
-      body {
-        background: #ffffff !important;
-        padding: 0 !important;
-        font-size: 11px;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+      body { background: #ffffff; padding: 0; }
+      .btn-print { display: none; }
+      .card, .kpi-card, .header-banner {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        break-inside: avoid;
       }
-
-      .container {
-        max-width: 100% !important;
-        gap: 12px !important;
-      }
-
-      .no-print {
-        display: none !important;
-      }
-
-      .print-meta-bar {
-        display: flex !important;
-      }
-
       .header-banner {
-        padding: 16px 20px !important;
-        border-radius: 10px !important;
-        box-shadow: none !important;
-      }
-
-      .header-title {
-        font-size: 17px !important;
-      }
-
-      .header-subtitle {
-        font-size: 11px !important;
-      }
-
-      .kpi-grid {
-        grid-template-columns: repeat(4, 1fr) !important;
-        gap: 10px !important;
-      }
-
-      .kpi-card {
-        padding: 12px 14px !important;
-        border-radius: 10px !important;
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-      }
-
-      .kpi-label {
-        font-size: 9.5px !important;
-        margin-bottom: 4px !important;
-      }
-
-      .kpi-value {
-        font-size: 21px !important;
-      }
-
-      .kpi-subtext {
-        font-size: 10.5px !important;
-        margin-top: 2px !important;
-      }
-
-      .card, .rank-card {
-        padding: 14px 16px !important;
-        border-radius: 10px !important;
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-        break-inside: avoid;
-      }
-
-      .chart-wrapper {
-        height: 195px !important;
-        width: 100% !important;
-      }
-
-      .top3-grid {
-        grid-template-columns: repeat(3, 1fr) !important;
-        gap: 10px !important;
-      }
-
-      .rank-card-title {
-        font-size: 12.5px !important;
-        margin-bottom: 8px !important;
-      }
-
-      .rank-item {
-        padding: 7px 0 !important;
-      }
-
-      .rank-class, .rank-score {
-        font-size: 11.5px !important;
-      }
-
-      .bottom-grid {
-        grid-template-columns: 235px 1fr !important;
-        gap: 12px !important;
-      }
-
-      thead th {
-        padding: 8px 10px !important;
-        font-size: 9.5px !important;
-      }
-
-      tbody td {
-        padding: 7px 10px !important;
-        font-size: 11px !important;
-      }
-
-      .print-signature-grid {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr;
-        gap: 48px;
-        margin-top: 16px;
-        padding-top: 8px;
-        break-inside: avoid;
-        font-size: 11px;
-        color: #334155;
-      }
-
-      .sig-line {
-        margin-top: 42px;
-        border-top: 1px solid #64748b;
-        padding-top: 4px;
-        font-weight: 700;
-        color: var(--primary-dark);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
     }
   </style>
@@ -734,17 +378,11 @@
     <p class="header-subtitle" id="subTitle">PEMANTAUAN PRESTASI KEHADIRAN BULANAN 2026</p>
   </header>
 
-  <!-- MAKLUMAT PENAPIS AKTIF (HANYA DIPAPARKAN KETIKA CETAK PDF) -->
-  <div class="print-meta-bar" id="printMetaBar">
-    <span id="printFilterSummary">Laporan Bulan: Februari • Sidang: Semua • Kategori: Semua</span>
-    <span id="printDateText">Tarikh Cetakan: -</span>
-  </div>
-
-  <!-- FILTER (DISEMBUNYIKAN KETIKA CETAK PDF) -->
-  <section class="card no-print">
+  <!-- FILTER -->
+  <section class="card">
     <div class="filter-header">
       <h2 class="section-title">Penapis analisis (Cuba tukar pilihan di bawah)</h2>
-      <button class="btn-print" onclick="cetakLaporanPDF()">
+      <button class="btn-print" onclick="window.print()">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/>
           <rect x="6" y="14" width="12" height="8"/>
@@ -802,104 +440,45 @@
   <section class="card">
     <div class="chart-header">
       <h2 class="section-title">Trend kehadiran bulanan</h2>
-      <span class="chart-meta" id="chartSubtitle">Semua Sidang • Semua Kategori</span>
+      <span class="chart-meta" id="chartSubtitle">Semua Sidang • Semua (Perdana)</span>
     </div>
     <div class="chart-wrapper">
       <canvas id="trendChart"></canvas>
     </div>
   </section>
 
-  <!-- TOP 3 KEHADIRAN TERBAIK (KESELURUHAN & MENGIKUT SIDANG) -->
-  <section class="top3-grid">
-    <div class="rank-card">
-      <h3 class="rank-card-title">Top 3 keseluruhan</h3>
-      <div class="rank-list" id="top3OverallList"></div>
+  <!-- DATA TABLE -->
+  <section class="card">
+    <div class="table-header">
+      <h2 class="section-title">Perincian mengikut kelas</h2>
+      <span class="table-meta" id="tableSubtitle">Februari • Semua Sidang</span>
     </div>
 
-    <div class="rank-card">
-      <h3 class="rank-card-title">Top 3 sidang pagi</h3>
-      <div class="rank-list" id="top3PagiList"></div>
-    </div>
-
-    <div class="rank-card">
-      <h3 class="rank-card-title">Top 3 sidang petang</h3>
-      <div class="rank-list" id="top3PetangList"></div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>BIL</th>
+            <th>KELAS</th>
+            <th>KATEGORI</th>
+            <th>SIDANG</th>
+            <th>KEHADIRAN</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
     </div>
   </section>
-
-  <!-- TOP 3 KELAS TERENDAH & PERINCIAN MENGIKUT KELAS -->
-  <section class="bottom-grid">
-    <div class="rank-card">
-      <h3 class="rank-card-title">Top 3 Kelas Terendah</h3>
-      <div class="rank-list" id="top3LowestList"></div>
-    </div>
-
-    <div class="card">
-      <div class="table-header">
-        <h2 class="section-title">Perincian mengikut kelas</h2>
-        <span class="table-meta" id="tableSubtitle">Februari • Semua Sidang</span>
-      </div>
-
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>BIL</th>
-              <th>KELAS</th>
-              <th>KATEGORI</th>
-              <th>SIDANG</th>
-              <th>KEHADIRAN</th>
-            </tr>
-          </thead>
-          <tbody id="tableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- PANDUAN & CETAKAN LAPORAN PDF (DISEMBUNYIKAN KETIKA CETAK PDF) -->
-  <section class="card no-print">
-    <div class="pdf-card-header">
-      <div>
-        <h2 class="pdf-card-title">Cetakan Laporan Analisis Kehadiran Bulanan (Format PDF)</h2>
-        <p class="pdf-card-subtitle">Hasil analisis bulanan boleh terus dicetak atau disimpan sebagai PDF untuk dimasukkan ke dalam Fail Penyelaras Kehadiran.</p>
-      </div>
-      <span class="badge-fail">Sedia Masuk Fail</span>
-    </div>
-
-    <div class="pdf-showcase-box">
-      <div class="pdf-doc-icon" onclick="cetakLaporanPDF()" title="Klik untuk cetak laporan PDF">
-        <span class="pdf-pill">PDF</span>
-        <span class="pdf-doc-label">Laporan Bulanan</span>
-      </div>
-      <div class="pdf-showcase-content">
-        <h3>Tidak Perlu Lagi Melaraskan Saiz Kertas Secara Manual</h3>
-        <p>Apabila semua data bulan berkaitan telah disemak, anda hanya perlu menekan butang <strong>"Cetak Laporan PDF"</strong>. Susun atur laporan telah ditetapkan supaya kemas, jelas dibaca, dan sedia untuk difailkan atau dibentangkan semasa Mesyuarat Pengurusan &amp; Dialog Prestasi.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- RUANGAN PENGESAHAN FAIL (HANYA DIPAPARKAN PADA CETAKAN PDF) -->
-  <footer class="print-signature-grid">
-    <div>
-      <p>Disediakan oleh:</p>
-      <div class="sig-line">Penyelaras Kehadiran Murid</div>
-    </div>
-    <div>
-      <p>Disahkan oleh:</p>
-      <div class="sig-line">Guru Besar / Penolong Kanan HEM</div>
-    </div>
-  </footer>
 </div>
 
 <script>
   // =========================================================================
-  // KONFIGURASI UTAMA (KEMAS KINI MENGIKUT MAKLUMAT SEKOLAH ANDA)
+  // KONFIGURASI UTAMA (EDIT BAGIAN INI SESUAI SEKOLAH ANDA)
   // =========================================================================
   const CONFIG = {
     NAMA_SEKOLAH: "SEKOLAH KEBANGSAAN CONTOH JAYA",
     TAHUN: "2026",
-    // Tampal URL CSV dari Google Sheets (File > Share > Publish to web > CSV) di bawah:
+    // Tempel URL CSV dari Google Sheets (File > Share > Publish to web > CSV) di bawah ini:
     GOOGLE_SHEET_CSV_URL: ""
   };
 
@@ -909,22 +488,16 @@
   ];
 
   // =========================================================================
-  // DATA SIMULASI BAWAAN (Digunakan jika GOOGLE_SHEET_CSV_URL belum diisi)
+  // DATA SIMULASI BAWAAN (Sesuai grafik tren Januari - Oktober)
   // =========================================================================
   const DATA_SIMULASI = [
-    // Januari (Purata = 82.44%)
-    { Tahun: "2026", Bulan: "Januari", Kelas: "2 BESTARI", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 98.72 },
-    { Tahun: "2026", Bulan: "Januari", Kelas: "2 CAKNA",   Kategori: "Perdana", Sidang: "Petang", Kehadiran: 98.30 },
-    { Tahun: "2026", Bulan: "Januari", Kelas: "2 EFEKTIF", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 97.70 },
-    { Tahun: "2026", Bulan: "Januari", Kelas: "2 ARIF",    Kategori: "Perdana", Sidang: "Petang", Kehadiran: 97.07 },
-    { Tahun: "2026", Bulan: "Januari", Kelas: "2 DINAMIK", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 94.13 },
-    { Tahun: "2026", Bulan: "Januari", Kelas: "1 DINAMIK", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 86.79 },
-    { Tahun: "2026", Bulan: "Januari", Kelas: "1 ARIF",    Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 71.49 },
-    { Tahun: "2026", Bulan: "Januari", Kelas: "1 BESTARI", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 70.20 },
-    { Tahun: "2026", Bulan: "Januari", Kelas: "1 CAKNA",   Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 67.27 },
-    { Tahun: "2026", Bulan: "Januari", Kelas: "1 EFEKTIF", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 42.68 },
+    // Januari (82.44%)
+    { Tahun: "2026", Bulan: "Januari", Kelas: "2 BESTARI", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 94.10 },
+    { Tahun: "2026", Bulan: "Januari", Kelas: "2 CAKNA",   Kategori: "Perdana", Sidang: "Petang", Kehadiran: 91.20 },
+    { Tahun: "2026", Bulan: "Januari", Kelas: "1 ARIF",    Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 74.30 },
+    { Tahun: "2026", Bulan: "Januari", Kelas: "1 BESTARI", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 70.16 },
 
-    // Februari (Purata = 79.74%)
+    // Februari (79.74%)
     { Tahun: "2026", Bulan: "Februari", Kelas: "2 BESTARI", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 96.40 },
     { Tahun: "2026", Bulan: "Februari", Kelas: "2 CAKNA",   Kategori: "Perdana", Sidang: "Petang", Kehadiran: 95.10 },
     { Tahun: "2026", Bulan: "Februari", Kelas: "2 EFEKTIF", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 93.80 },
@@ -988,42 +561,7 @@
   let allData = [];
   let trendChartInstance = null;
 
-  // Fungsi kemas kini maklumat cetakan & buka dialog simpan/cetak PDF
-  function kemasKiniInfoCetakan() {
-    const selBulan = document.getElementById("filterBulan").value || "-";
-    const selSidang = document.getElementById("filterSidang").value || "Semua";
-    const selKategori = document.getElementById("filterKategori").value || "Semua";
-
-    const labelSidang = selSidang === "Semua" ? "Semua Sidang" : `Sidang ${selSidang}`;
-    const labelKategori = selKategori === "Semua" ? "Semua Kategori" : selKategori;
-
-    const tarikhKini = new Date().toLocaleDateString("ms-MY", {
-      day: "2-digit",
-      month: "long",
-      year: "numeric"
-    });
-
-    document.getElementById("printFilterSummary").textContent =
-      `Bulan: ${selBulan}  •  ${labelSidang}  •  ${labelKategori}`;
-    document.getElementById("printDateText").textContent =
-      `Tarikh Cetakan: ${tarikhKini}`;
-  }
-
-  function cetakLaporanPDF() {
-    kemasKiniInfoCetakan();
-    window.print();
-  }
-
-  window.addEventListener("beforeprint", () => {
-    kemasKiniInfoCetakan();
-    if (trendChartInstance) trendChartInstance.resize();
-  });
-
-  window.addEventListener("afterprint", () => {
-    if (trendChartInstance) trendChartInstance.resize();
-  });
-
-  // Parser CSV selamat
+  // Parser CSV aman
   function parseCSV(text) {
     const rows = [];
     let row = [], cell = "", inQuotes = false;
@@ -1086,7 +624,7 @@
           allData = DATA_SIMULASI;
         }
       } catch (err) {
-        console.warn("Beralih ke mod simulasi:", err);
+        console.warn("Beralih ke mode simulasi:", err);
         allData = DATA_SIMULASI;
       }
     } else {
@@ -1125,40 +663,10 @@
     });
   }
 
-  function renderRankList(containerId, items, mode = "best") {
-    const container = document.getElementById(containerId);
-    if (!items || items.length === 0) {
-      container.innerHTML = `<div class="rank-empty">Tiada data untuk paparan ini.</div>`;
-      return;
-    }
-
-    container.innerHTML = items.slice(0, 3).map((item, idx) => {
-      const rankNum = idx + 1;
-      let badgeClass = "best-other";
-      let scoreClass = "rank-score";
-
-      if (mode === "low") {
-        badgeClass = "low-badge";
-        scoreClass = "rank-score low-score";
-      } else if (rankNum === 1) {
-        badgeClass = "best-1";
-      }
-
-      return `
-        <div class="rank-item">
-          <div class="rank-left">
-            <span class="rank-badge ${badgeClass}">${rankNum}</span>
-            <span class="rank-class">${item.Kelas}</span>
-          </div>
-          <span class="${scoreClass}">${item.Kehadiran.toFixed(2)}%</span>
-        </div>
-      `;
-    }).join("");
-  }
-
   function renderTrendChart(monthGroups, selectedBulan) {
     const ctx = document.getElementById("trendChart").getContext("2d");
 
+    // Susun data untuk ke-12 bulan (bulan tanpa data diisi null agar sumbu X tetap utuh)
     const monthlySeries = URUTAN_BULAN.map(bulan => {
       const matchedKey = Object.keys(monthGroups).find(k => k.toLowerCase() === bulan.toLowerCase());
       if (!matchedKey || monthGroups[matchedKey].length === 0) return null;
@@ -1187,7 +695,7 @@
           borderColor: "#0e526b",
           backgroundColor: "#0e526b",
           borderWidth: 2.8,
-          tension: 0.42,
+          tension: 0.42, // Lengkungan garis halus (spline)
           spanGaps: false,
           pointRadius: (context) => {
             const label = URUTAN_BULAN[context.dataIndex];
@@ -1274,33 +782,18 @@
     const selSidang = document.getElementById("filterSidang").value;
     const selKategori = document.getElementById("filterKategori").value;
 
-    const monthCategoryRows = allData
+    // Filter baris untuk tabel
+    const filteredRows = allData
       .filter(d => d.Bulan === selBulan)
-      .filter(d => selKategori === "Semua" || d.Kategori === selKategori);
-
-    const top3Overall = [...monthCategoryRows].sort((a, b) => b.Kehadiran - a.Kehadiran);
-    const top3Pagi = monthCategoryRows
-      .filter(d => d.Sidang.toLowerCase() === "pagi")
-      .sort((a, b) => b.Kehadiran - a.Kehadiran);
-    const top3Petang = monthCategoryRows
-      .filter(d => d.Sidang.toLowerCase() === "petang")
-      .sort((a, b) => b.Kehadiran - a.Kehadiran);
-
-    renderRankList("top3OverallList", top3Overall, "best");
-    renderRankList("top3PagiList", top3Pagi, "best");
-    renderRankList("top3PetangList", top3Petang, "best");
-
-    const filteredRows = monthCategoryRows
       .filter(d => selSidang === "Semua" || d.Sidang === selSidang)
+      .filter(d => selKategori === "Semua" || d.Kategori === selKategori)
       .sort((a, b) => b.Kehadiran - a.Kehadiran);
-
-    const top3Lowest = [...filteredRows].sort((a, b) => a.Kehadiran - b.Kehadiran);
-    renderRankList("top3LowestList", top3Lowest, "low");
 
     const avgCurrent = filteredRows.length > 0
       ? filteredRows.reduce((sum, item) => sum + item.Kehadiran, 0) / filteredRows.length
       : 0;
 
+    // Kelompokkan data bulanan berdasarkan filter Sidang & Kategori aktif
     const filteredForMonthlyStats = allData
       .filter(d => selSidang === "Semua" || d.Sidang === selSidang)
       .filter(d => selKategori === "Semua" || d.Kategori === selKategori);
@@ -1320,6 +813,7 @@
       if (avg < minMonth.avg) minMonth = { bulan, avg };
     });
 
+    // Update KPI Cards
     document.getElementById("kpiAvgLabel").textContent = `PURATA KEHADIRAN (${selBulan.toUpperCase()})`;
     document.getElementById("kpiAvgValue").textContent = `${avgCurrent.toFixed(2)}%`;
 
@@ -1331,14 +825,16 @@
 
     document.getElementById("kpiClassCount").textContent = filteredRows.length;
 
+    // Update Subjudul Grafik & Tabel
     const labelSidang = selSidang === "Semua" ? "Semua Sidang" : `Sidang ${selSidang}`;
     const labelKategori = selKategori === "Semua" ? "Semua Kategori" : selKategori;
     document.getElementById("chartSubtitle").textContent = `${labelSidang} • ${labelKategori}`;
     document.getElementById("tableSubtitle").textContent = `${selBulan} • ${labelSidang}`;
 
+    // Render Grafik Tren Bulanan
     renderTrendChart(monthGroups, selBulan);
-    kemasKiniInfoCetakan();
 
+    // Render Tabel Perincian
     const tbody = document.getElementById("tableBody");
     if (filteredRows.length === 0) {
       tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Tiada rekod kehadiran dijumpai untuk pilihan ini.</td></tr>`;
@@ -1361,3 +857,4 @@
 
 </body>
 </html>
+
