@@ -1,1 +1,1363 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analisis Kehadiran Murid 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js & Plugin DataLabels untuk label peratusan pada graf -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f3f6f9;
+      --bg-card: #ffffff;
+      --primary-dark: #083b4e;
+      --primary-mid: #0e526b;
+      --primary-light: #e6f0f4;
+      --accent-gold: #e5a93b;
+      --accent-red: #dc4c3e;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* HEADER BANNER */
+    .header-banner {
+      background: linear-gradient(135deg, #073648 0%, #0c4d66 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 26px 30px;
+      box-shadow: 0 4px 14px rgba(8, 59, 78, 0.12);
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .badge-left {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #e0f2fe;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .badge-right {
+      background-color: var(--accent-gold);
+      color: #1e293b;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 5px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .badge-right.live-mode {
+      background-color: #22c55e;
+      color: #ffffff;
+    }
+
+    .header-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .header-subtitle {
+      font-size: 13px;
+      font-weight: 500;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* BAR MAKLUMAT CETAKAN (HANYA PAPAR DALAM PDF) */
+    .print-meta-bar {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--primary-dark);
+    }
+
+    /* CARD BASE */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 22px 26px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    /* FILTER SECTION */
+    .filter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .btn-print {
+      background-color: var(--primary-mid);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-print:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-print:active {
+      transform: scale(0.98);
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .filter-group select {
+      width: 100%;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-main);
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .filter-group select:focus {
+      border-color: var(--primary-mid);
+      box-shadow: 0 0 0 3px rgba(14, 82, 107, 0.12);
+    }
+
+    /* KPI GRID */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px 22px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background-color: var(--primary-dark);
+    }
+
+    .kpi-card.gold::before { background-color: var(--accent-gold); }
+    .kpi-card.red::before { background-color: var(--accent-red); }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.15;
+    }
+
+    .kpi-subtext {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* CHART SECTION */
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .chart-meta {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      height: 280px;
+    }
+
+    /* TOP 3 RANKING CARDS */
+    .top3-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .rank-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .rank-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 14px;
+    }
+
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+      gap: 10px;
+    }
+
+    .rank-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .rank-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .rank-badge.best-1 {
+      background-color: #d99b26;
+      color: #083b4e;
+    }
+
+    .rank-badge.best-other {
+      background-color: #e2e8f0;
+      color: #334155;
+    }
+
+    .rank-badge.low-badge {
+      background-color: #fde6d2;
+      color: #b45309;
+    }
+
+    .rank-class {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+    }
+
+    .rank-score {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--primary-mid);
+    }
+
+    .rank-score.low-score {
+      color: #d94e4e;
+    }
+
+    .rank-empty {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 16px 0;
+      text-align: center;
+    }
+
+    /* BOTTOM GRID: TOP 3 TERENDAH + JADUAL PERINCIAN */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* TABLE SECTION */
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .table-meta {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-mid);
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead th {
+      background-color: #f8fafc;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    thead th:last-child,
+    tbody td:last-child {
+      text-align: right;
+    }
+
+    tbody td {
+      padding: 13px 16px;
+      font-size: 13.5px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #475569;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    .col-bil {
+      color: #64748b;
+      font-weight: 500;
+      width: 55px;
+    }
+
+    .col-kelas {
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .col-kehadiran {
+      font-weight: 800;
+      color: var(--primary-mid);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* KAD CETAKAN LAPORAN PDF (SEDIA MASUK FAIL) */
+    .pdf-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 18px;
+    }
+
+    .pdf-card-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .pdf-card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .badge-fail {
+      background-color: #e6f0ec;
+      color: #1e463a;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .pdf-showcase-box {
+      background-color: #f6f4ef;
+      border: 1px solid #ebe6dc;
+      border-radius: 12px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .pdf-doc-icon {
+      width: 96px;
+      height: 112px;
+      background-color: #ffffff;
+      border: 1.5px solid #dc2626;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .pdf-doc-icon:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(220, 38, 38, 0.12);
+    }
+
+    .pdf-pill {
+      background-color: #dc2626;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 5px 14px;
+      border-radius: 6px;
+    }
+
+    .pdf-doc-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .pdf-showcase-content h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .pdf-showcase-content p {
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.6;
+    }
+
+    /* RUANGAN PENGESAHAN FAIL (HANYA PAPAR DALAM PDF) */
+    .print-signature-grid {
+      display: none;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 980px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .filter-grid, .top3-grid, .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .pdf-showcase-box {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .header-title { font-size: 19px; }
+      .chart-wrapper { height: 240px; }
+    }
+
+    /* =====================================================================
+       TETAPAN CETAKAN PDF AUTO-A4 (TIDAK PERLU LARAS SAIZ KERTAS SECARA MANUAL)
+       ===================================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 10mm 12mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        font-size: 11px;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+        gap: 12px !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-meta-bar {
+        display: flex !important;
+      }
+
+      .header-banner {
+        padding: 16px 20px !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+      }
+
+      .header-title {
+        font-size: 17px !important;
+      }
+
+      .header-subtitle {
+        font-size: 11px !important;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 10px !important;
+      }
+
+      .kpi-card {
+        padding: 12px 14px !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+
+      .kpi-label {
+        font-size: 9.5px !important;
+        margin-bottom: 4px !important;
+      }
+
+      .kpi-value {
+        font-size: 21px !important;
+      }
+
+      .kpi-subtext {
+        font-size: 10.5px !important;
+        margin-top: 2px !important;
+      }
+
+      .card, .rank-card {
+        padding: 14px 16px !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+
+      .chart-wrapper {
+        height: 195px !important;
+        width: 100% !important;
+      }
+
+      .top3-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 10px !important;
+      }
+
+      .rank-card-title {
+        font-size: 12.5px !important;
+        margin-bottom: 8px !important;
+      }
+
+      .rank-item {
+        padding: 7px 0 !important;
+      }
+
+      .rank-class, .rank-score {
+        font-size: 11.5px !important;
+      }
+
+      .bottom-grid {
+        grid-template-columns: 235px 1fr !important;
+        gap: 12px !important;
+      }
+
+      thead th {
+        padding: 8px 10px !important;
+        font-size: 9.5px !important;
+      }
+
+      tbody td {
+        padding: 7px 10px !important;
+        font-size: 11px !important;
+      }
+
+      .print-signature-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 48px;
+        margin-top: 16px;
+        padding-top: 8px;
+        break-inside: avoid;
+        font-size: 11px;
+        color: #334155;
+      }
+
+      .sig-line {
+        margin-top: 42px;
+        border-top: 1px solid #64748b;
+        padding-top: 4px;
+        font-weight: 700;
+        color: var(--primary-dark);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- HEADER -->
+  <header class="header-banner">
+    <div class="badge-row">
+      <span class="badge-left" id="badgeYear">DASHBOARD ANALITIK • 2026</span>
+      <span class="badge-right" id="statusBadge">MOD SIMULASI INTERAKTIF</span>
+    </div>
+    <h1 class="header-title" id="schoolTitle">ANALISIS KEHADIRAN MURID SEKOLAH KEBANGSAAN CONTOH JAYA</h1>
+    <p class="header-subtitle" id="subTitle">PEMANTAUAN PRESTASI KEHADIRAN BULANAN 2026</p>
+  </header>
+
+  <!-- MAKLUMAT PENAPIS AKTIF (HANYA DIPAPARKAN KETIKA CETAK PDF) -->
+  <div class="print-meta-bar" id="printMetaBar">
+    <span id="printFilterSummary">Laporan Bulan: Februari • Sidang: Semua • Kategori: Semua</span>
+    <span id="printDateText">Tarikh Cetakan: -</span>
+  </div>
+
+  <!-- FILTER (DISEMBUNYIKAN KETIKA CETAK PDF) -->
+  <section class="card no-print">
+    <div class="filter-header">
+      <h2 class="section-title">Penapis analisis (Cuba tukar pilihan di bawah)</h2>
+      <button class="btn-print" onclick="cetakLaporanPDF()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        Cetak Laporan PDF
+      </button>
+    </div>
+
+    <div class="filter-grid">
+      <div class="filter-group">
+        <label for="filterBulan">Bulan</label>
+        <select id="filterBulan"></select>
+      </div>
+      <div class="filter-group">
+        <label for="filterSidang">Sidang</label>
+        <select id="filterSidang">
+          <option value="Semua">Semua</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filterKategori">Kategori</label>
+        <select id="filterKategori">
+          <option value="Semua">Semua (Perdana)</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPI CARDS -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label" id="kpiAvgLabel">PURATA KEHADIRAN (FEBRUARI)</div>
+      <div class="kpi-value" id="kpiAvgValue">0.00%</div>
+    </div>
+
+    <div class="kpi-card gold">
+      <div class="kpi-label">BULAN TERTINGGI</div>
+      <div class="kpi-value" id="kpiMaxValue">0.00%</div>
+      <div class="kpi-subtext" id="kpiMaxMonth">-</div>
+    </div>
+
+    <div class="kpi-card red">
+      <div class="kpi-label">BULAN TERENDAH</div>
+      <div class="kpi-value" id="kpiMinValue">0.00%</div>
+      <div class="kpi-subtext" id="kpiMinMonth">-</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">JUMLAH KELAS DIPAPARKAN</div>
+      <div class="kpi-value" id="kpiClassCount">0</div>
+    </div>
+  </section>
+
+  <!-- TREND LINE CHART -->
+  <section class="card">
+    <div class="chart-header">
+      <h2 class="section-title">Trend kehadiran bulanan</h2>
+      <span class="chart-meta" id="chartSubtitle">Semua Sidang • Semua Kategori</span>
+    </div>
+    <div class="chart-wrapper">
+      <canvas id="trendChart"></canvas>
+    </div>
+  </section>
+
+  <!-- TOP 3 KEHADIRAN TERBAIK (KESELURUHAN & MENGIKUT SIDANG) -->
+  <section class="top3-grid">
+    <div class="rank-card">
+      <h3 class="rank-card-title">Top 3 keseluruhan</h3>
+      <div class="rank-list" id="top3OverallList"></div>
+    </div>
+
+    <div class="rank-card">
+      <h3 class="rank-card-title">Top 3 sidang pagi</h3>
+      <div class="rank-list" id="top3PagiList"></div>
+    </div>
+
+    <div class="rank-card">
+      <h3 class="rank-card-title">Top 3 sidang petang</h3>
+      <div class="rank-list" id="top3PetangList"></div>
+    </div>
+  </section>
+
+  <!-- TOP 3 KELAS TERENDAH & PERINCIAN MENGIKUT KELAS -->
+  <section class="bottom-grid">
+    <div class="rank-card">
+      <h3 class="rank-card-title">Top 3 Kelas Terendah</h3>
+      <div class="rank-list" id="top3LowestList"></div>
+    </div>
+
+    <div class="card">
+      <div class="table-header">
+        <h2 class="section-title">Perincian mengikut kelas</h2>
+        <span class="table-meta" id="tableSubtitle">Februari • Semua Sidang</span>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>BIL</th>
+              <th>KELAS</th>
+              <th>KATEGORI</th>
+              <th>SIDANG</th>
+              <th>KEHADIRAN</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANDUAN & CETAKAN LAPORAN PDF (DISEMBUNYIKAN KETIKA CETAK PDF) -->
+  <section class="card no-print">
+    <div class="pdf-card-header">
+      <div>
+        <h2 class="pdf-card-title">Cetakan Laporan Analisis Kehadiran Bulanan (Format PDF)</h2>
+        <p class="pdf-card-subtitle">Hasil analisis bulanan boleh terus dicetak atau disimpan sebagai PDF untuk dimasukkan ke dalam Fail Penyelaras Kehadiran.</p>
+      </div>
+      <span class="badge-fail">Sedia Masuk Fail</span>
+    </div>
+
+    <div class="pdf-showcase-box">
+      <div class="pdf-doc-icon" onclick="cetakLaporanPDF()" title="Klik untuk cetak laporan PDF">
+        <span class="pdf-pill">PDF</span>
+        <span class="pdf-doc-label">Laporan Bulanan</span>
+      </div>
+      <div class="pdf-showcase-content">
+        <h3>Tidak Perlu Lagi Melaraskan Saiz Kertas Secara Manual</h3>
+        <p>Apabila semua data bulan berkaitan telah disemak, anda hanya perlu menekan butang <strong>"Cetak Laporan PDF"</strong>. Susun atur laporan telah ditetapkan supaya kemas, jelas dibaca, dan sedia untuk difailkan atau dibentangkan semasa Mesyuarat Pengurusan &amp; Dialog Prestasi.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RUANGAN PENGESAHAN FAIL (HANYA DIPAPARKAN PADA CETAKAN PDF) -->
+  <footer class="print-signature-grid">
+    <div>
+      <p>Disediakan oleh:</p>
+      <div class="sig-line">Penyelaras Kehadiran Murid</div>
+    </div>
+    <div>
+      <p>Disahkan oleh:</p>
+      <div class="sig-line">Guru Besar / Penolong Kanan HEM</div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // =========================================================================
+  // KONFIGURASI UTAMA (KEMAS KINI MENGIKUT MAKLUMAT SEKOLAH ANDA)
+  // =========================================================================
+  const CONFIG = {
+    NAMA_SEKOLAH: "SEKOLAH KEBANGSAAN CONTOH JAYA",
+    TAHUN: "2026",
+    // Tampal URL CSV dari Google Sheets (File > Share > Publish to web > CSV) di bawah:
+    GOOGLE_SHEET_CSV_URL: ""
+  };
+
+  const URUTAN_BULAN = [
+    "Januari", "Februari", "Mac", "April", "Mei", "Jun",
+    "Julai", "Ogos", "September", "Oktober", "November", "Disember"
+  ];
+
+  // =========================================================================
+  // DATA SIMULASI BAWAAN (Digunakan jika GOOGLE_SHEET_CSV_URL belum diisi)
+  // =========================================================================
+  const DATA_SIMULASI = [
+    // Januari (Purata = 82.44%)
+    { Tahun: "2026", Bulan: "Januari", Kelas: "2 BESTARI", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 98.72 },
+    { Tahun: "2026", Bulan: "Januari", Kelas: "2 CAKNA",   Kategori: "Perdana", Sidang: "Petang", Kehadiran: 98.30 },
+    { Tahun: "2026", Bulan: "Januari", Kelas: "2 EFEKTIF", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 97.70 },
+    { Tahun: "2026", Bulan: "Januari", Kelas: "2 ARIF",    Kategori: "Perdana", Sidang: "Petang", Kehadiran: 97.07 },
+    { Tahun: "2026", Bulan: "Januari", Kelas: "2 DINAMIK", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 94.13 },
+    { Tahun: "2026", Bulan: "Januari", Kelas: "1 DINAMIK", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 86.79 },
+    { Tahun: "2026", Bulan: "Januari", Kelas: "1 ARIF",    Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 71.49 },
+    { Tahun: "2026", Bulan: "Januari", Kelas: "1 BESTARI", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 70.20 },
+    { Tahun: "2026", Bulan: "Januari", Kelas: "1 CAKNA",   Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 67.27 },
+    { Tahun: "2026", Bulan: "Januari", Kelas: "1 EFEKTIF", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 42.68 },
+
+    // Februari (Purata = 79.74%)
+    { Tahun: "2026", Bulan: "Februari", Kelas: "2 BESTARI", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 96.40 },
+    { Tahun: "2026", Bulan: "Februari", Kelas: "2 CAKNA",   Kategori: "Perdana", Sidang: "Petang", Kehadiran: 95.10 },
+    { Tahun: "2026", Bulan: "Februari", Kelas: "2 EFEKTIF", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 93.80 },
+    { Tahun: "2026", Bulan: "Februari", Kelas: "2 ARIF",    Kategori: "Perdana", Sidang: "Petang", Kehadiran: 91.50 },
+    { Tahun: "2026", Bulan: "Februari", Kelas: "2 DINAMIK", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 90.10 },
+    { Tahun: "2026", Bulan: "Februari", Kelas: "1 DINAMIK", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 82.30 },
+    { Tahun: "2026", Bulan: "Februari", Kelas: "1 ARIF",    Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 70.15 },
+    { Tahun: "2026", Bulan: "Februari", Kelas: "1 BESTARI", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 68.40 },
+    { Tahun: "2026", Bulan: "Februari", Kelas: "1 CAKNA",   Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 64.20 },
+    { Tahun: "2026", Bulan: "Februari", Kelas: "1 EFEKTIF", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 45.45 },
+
+    // Mac (75.14%)
+    { Tahun: "2026", Bulan: "Mac", Kelas: "2 BESTARI", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 88.20 },
+    { Tahun: "2026", Bulan: "Mac", Kelas: "2 CAKNA",   Kategori: "Perdana", Sidang: "Petang", Kehadiran: 85.40 },
+    { Tahun: "2026", Bulan: "Mac", Kelas: "1 ARIF",    Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 66.50 },
+    { Tahun: "2026", Bulan: "Mac", Kelas: "1 BESTARI", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 60.46 },
+
+    // April (79.39%)
+    { Tahun: "2026", Bulan: "April", Kelas: "2 BESTARI", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 91.50 },
+    { Tahun: "2026", Bulan: "April", Kelas: "2 CAKNA",   Kategori: "Perdana", Sidang: "Petang", Kehadiran: 88.90 },
+    { Tahun: "2026", Bulan: "April", Kelas: "1 ARIF",    Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 71.10 },
+    { Tahun: "2026", Bulan: "April", Kelas: "1 BESTARI", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 66.06 },
+
+    // Mei (80.89%)
+    { Tahun: "2026", Bulan: "Mei", Kelas: "2 BESTARI", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 92.80 },
+    { Tahun: "2026", Bulan: "Mei", Kelas: "2 CAKNA",   Kategori: "Perdana", Sidang: "Petang", Kehadiran: 90.40 },
+    { Tahun: "2026", Bulan: "Mei", Kelas: "1 ARIF",    Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 72.30 },
+    { Tahun: "2026", Bulan: "Mei", Kelas: "1 BESTARI", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 68.06 },
+
+    // Jun (77.64%)
+    { Tahun: "2026", Bulan: "Jun", Kelas: "2 BESTARI", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 89.60 },
+    { Tahun: "2026", Bulan: "Jun", Kelas: "2 CAKNA",   Kategori: "Perdana", Sidang: "Petang", Kehadiran: 87.20 },
+    { Tahun: "2026", Bulan: "Jun", Kelas: "1 ARIF",    Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 69.10 },
+    { Tahun: "2026", Bulan: "Jun", Kelas: "1 BESTARI", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 64.66 },
+
+    // Julai (80.40%)
+    { Tahun: "2026", Bulan: "Julai", Kelas: "2 BESTARI", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 92.10 },
+    { Tahun: "2026", Bulan: "Julai", Kelas: "2 CAKNA",   Kategori: "Perdana", Sidang: "Petang", Kehadiran: 89.80 },
+    { Tahun: "2026", Bulan: "Julai", Kelas: "1 ARIF",    Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 71.90 },
+    { Tahun: "2026", Bulan: "Julai", Kelas: "1 BESTARI", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 67.80 },
+
+    // Ogos (80.15%)
+    { Tahun: "2026", Bulan: "Ogos", Kelas: "2 BESTARI", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 91.90 },
+    { Tahun: "2026", Bulan: "Ogos", Kelas: "2 CAKNA",   Kategori: "Perdana", Sidang: "Petang", Kehadiran: 89.50 },
+    { Tahun: "2026", Bulan: "Ogos", Kelas: "1 ARIF",    Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 71.60 },
+    { Tahun: "2026", Bulan: "Ogos", Kelas: "1 BESTARI", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 67.60 },
+
+    // September (79.53%)
+    { Tahun: "2026", Bulan: "September", Kelas: "2 BESTARI", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 91.20 },
+    { Tahun: "2026", Bulan: "September", Kelas: "2 CAKNA",   Kategori: "Perdana", Sidang: "Petang", Kehadiran: 88.90 },
+    { Tahun: "2026", Bulan: "September", Kelas: "1 ARIF",    Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 71.00 },
+    { Tahun: "2026", Bulan: "September", Kelas: "1 BESTARI", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 67.02 },
+
+    // Oktober (86.06%)
+    { Tahun: "2026", Bulan: "Oktober", Kelas: "2 BESTARI", Kategori: "Perdana", Sidang: "Petang", Kehadiran: 97.50 },
+    { Tahun: "2026", Bulan: "Oktober", Kelas: "2 CAKNA",   Kategori: "Perdana", Sidang: "Petang", Kehadiran: 94.12 },
+    { Tahun: "2026", Bulan: "Oktober", Kelas: "1 ARIF",    Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 78.40 },
+    { Tahun: "2026", Bulan: "Oktober", Kelas: "1 BESTARI", Kategori: "Perdana", Sidang: "Pagi",   Kehadiran: 74.22 }
+  ];
+
+  let allData = [];
+  let trendChartInstance = null;
+
+  // Fungsi kemas kini maklumat cetakan & buka dialog simpan/cetak PDF
+  function kemasKiniInfoCetakan() {
+    const selBulan = document.getElementById("filterBulan").value || "-";
+    const selSidang = document.getElementById("filterSidang").value || "Semua";
+    const selKategori = document.getElementById("filterKategori").value || "Semua";
+
+    const labelSidang = selSidang === "Semua" ? "Semua Sidang" : `Sidang ${selSidang}`;
+    const labelKategori = selKategori === "Semua" ? "Semua Kategori" : selKategori;
+
+    const tarikhKini = new Date().toLocaleDateString("ms-MY", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric"
+    });
+
+    document.getElementById("printFilterSummary").textContent =
+      `Bulan: ${selBulan}  •  ${labelSidang}  •  ${labelKategori}`;
+    document.getElementById("printDateText").textContent =
+      `Tarikh Cetakan: ${tarikhKini}`;
+  }
+
+  function cetakLaporanPDF() {
+    kemasKiniInfoCetakan();
+    window.print();
+  }
+
+  window.addEventListener("beforeprint", () => {
+    kemasKiniInfoCetakan();
+    if (trendChartInstance) trendChartInstance.resize();
+  });
+
+  window.addEventListener("afterprint", () => {
+    if (trendChartInstance) trendChartInstance.resize();
+  });
+
+  // Parser CSV selamat
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], cell = "", inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      const next = text[i + 1];
+      if (char === '"' && inQuotes && next === '"') {
+        cell += '"'; i++;
+      } else if (char === '"') {
+        inQuotes = !inQuotes;
+      } else if (char === ',' && !inQuotes) {
+        row.push(cell.trim()); cell = "";
+      } else if ((char === '\n' || (char === '\r' && next === '\n')) && !inQuotes) {
+        if (char === '\r') i++;
+        row.push(cell.trim());
+        if (row.some(v => v !== "")) rows.push(row);
+        row = []; cell = "";
+      } else {
+        cell += char;
+      }
+    }
+    if (cell.length > 0 || row.length > 0) {
+      row.push(cell.trim());
+      if (row.some(v => v !== "")) rows.push(row);
+    }
+
+    const headers = rows[0].map(h => h.toLowerCase());
+    return rows.slice(1).map(r => {
+      const obj = {};
+      headers.forEach((h, idx) => { obj[h] = r[idx] || ""; });
+      const rawPct = String(obj.kehadiran || "0").replace("%", "").replace(",", ".");
+      return {
+        Tahun: obj.tahun || CONFIG.TAHUN,
+        Bulan: obj.bulan || "",
+        Kelas: obj.kelas || "",
+        Kategori: obj.kategori || "Perdana",
+        Sidang: obj.sidang || "Pagi",
+        Kehadiran: parseFloat(rawPct) || 0
+      };
+    });
+  }
+
+  async function initDashboard() {
+    document.getElementById("schoolTitle").textContent = `ANALISIS KEHADIRAN MURID ${CONFIG.NAMA_SEKOLAH}`;
+    document.getElementById("subTitle").textContent = `PEMANTAUAN PRESTASI KEHADIRAN BULANAN ${CONFIG.TAHUN}`;
+    document.getElementById("badgeYear").textContent = `DASHBOARD ANALITIK • ${CONFIG.TAHUN}`;
+
+    if (CONFIG.GOOGLE_SHEET_CSV_URL && CONFIG.GOOGLE_SHEET_CSV_URL.trim() !== "") {
+      try {
+        const res = await fetch(CONFIG.GOOGLE_SHEET_CSV_URL);
+        if (!res.ok) throw new Error("Gagal mengambil CSV");
+        const csvText = await res.text();
+        const parsed = parseCSV(csvText);
+        if (parsed.length > 0) {
+          allData = parsed;
+          const badge = document.getElementById("statusBadge");
+          badge.textContent = "MOD LIVE • GOOGLE SHEETS";
+          badge.classList.add("live-mode");
+        } else {
+          allData = DATA_SIMULASI;
+        }
+      } catch (err) {
+        console.warn("Beralih ke mod simulasi:", err);
+        allData = DATA_SIMULASI;
+      }
+    } else {
+      allData = DATA_SIMULASI;
+    }
+
+    populateDropdowns();
+    renderDashboard();
+  }
+
+  function populateDropdowns() {
+    const bulanSelect = document.getElementById("filterBulan");
+    const sidangSelect = document.getElementById("filterSidang");
+    const kategoriSelect = document.getElementById("filterKategori");
+
+    const bulanUnik = [...new Set(allData.map(d => d.Bulan))].sort((a, b) => {
+      const idxA = URUTAN_BULAN.findIndex(m => m.toLowerCase() === a.toLowerCase());
+      const idxB = URUTAN_BULAN.findIndex(m => m.toLowerCase() === b.toLowerCase());
+      return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+    });
+
+    bulanSelect.innerHTML = bulanUnik.map(b => `<option value="${b}">${b}</option>`).join("");
+    if (bulanUnik.includes("Februari")) bulanSelect.value = "Februari";
+
+    const sidangUnik = [...new Set(allData.map(d => d.Sidang))];
+    sidangSelect.innerHTML = `<option value="Semua">Semua</option>` +
+      sidangUnik.map(s => `<option value="${s}">${s}</option>`).join("");
+
+    const kategoriUnik = [...new Set(allData.map(d => d.Kategori))];
+    const labelSemuaKat = kategoriUnik.length === 1 ? `Semua (${kategoriUnik[0]})` : "Semua Kategori";
+    kategoriSelect.innerHTML = `<option value="Semua">${labelSemuaKat}</option>` +
+      kategoriUnik.map(k => `<option value="${k}">${k}</option>`).join("");
+
+    [bulanSelect, sidangSelect, kategoriSelect].forEach(el => {
+      el.addEventListener("change", renderDashboard);
+    });
+  }
+
+  function renderRankList(containerId, items, mode = "best") {
+    const container = document.getElementById(containerId);
+    if (!items || items.length === 0) {
+      container.innerHTML = `<div class="rank-empty">Tiada data untuk paparan ini.</div>`;
+      return;
+    }
+
+    container.innerHTML = items.slice(0, 3).map((item, idx) => {
+      const rankNum = idx + 1;
+      let badgeClass = "best-other";
+      let scoreClass = "rank-score";
+
+      if (mode === "low") {
+        badgeClass = "low-badge";
+        scoreClass = "rank-score low-score";
+      } else if (rankNum === 1) {
+        badgeClass = "best-1";
+      }
+
+      return `
+        <div class="rank-item">
+          <div class="rank-left">
+            <span class="rank-badge ${badgeClass}">${rankNum}</span>
+            <span class="rank-class">${item.Kelas}</span>
+          </div>
+          <span class="${scoreClass}">${item.Kehadiran.toFixed(2)}%</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderTrendChart(monthGroups, selectedBulan) {
+    const ctx = document.getElementById("trendChart").getContext("2d");
+
+    const monthlySeries = URUTAN_BULAN.map(bulan => {
+      const matchedKey = Object.keys(monthGroups).find(k => k.toLowerCase() === bulan.toLowerCase());
+      if (!matchedKey || monthGroups[matchedKey].length === 0) return null;
+      const arr = monthGroups[matchedKey];
+      const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+      return Number(avg.toFixed(2));
+    });
+
+    const validValues = monthlySeries.filter(v => v !== null);
+    const minVal = validValues.length ? Math.floor(Math.min(...validValues) - 1.5) : 70;
+    const maxVal = validValues.length ? Math.ceil(Math.max(...validValues) + 2.2) : 95;
+
+    if (trendChartInstance) {
+      trendChartInstance.destroy();
+    }
+
+    Chart.register(ChartDataLabels);
+
+    trendChartInstance = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: URUTAN_BULAN,
+        datasets: [{
+          label: "Purata Kehadiran (%)",
+          data: monthlySeries,
+          borderColor: "#0e526b",
+          backgroundColor: "#0e526b",
+          borderWidth: 2.8,
+          tension: 0.42,
+          spanGaps: false,
+          pointRadius: (context) => {
+            const label = URUTAN_BULAN[context.dataIndex];
+            return label && label.toLowerCase() === selectedBulan.toLowerCase() ? 6.5 : 4.5;
+          },
+          pointHoverRadius: 7,
+          pointBackgroundColor: (context) => {
+            const label = URUTAN_BULAN[context.dataIndex];
+            return label && label.toLowerCase() === selectedBulan.toLowerCase() ? "#e5a93b" : "#0e526b";
+          },
+          pointBorderColor: "#ffffff",
+          pointBorderWidth: 1.5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: {
+          padding: { top: 24, right: 16, left: 4, bottom: 0 }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#083b4e",
+            titleFont: { family: "'Plus Jakarta Sans', sans-serif", size: 12 },
+            bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 13, weight: "bold" },
+            padding: 10,
+            cornerRadius: 8,
+            callbacks: {
+              label: (context) => ` Kehadiran: ${context.parsed.y.toFixed(2)}%`
+            }
+          },
+          datalabels: {
+            display: (context) => context.dataset.data[context.dataIndex] !== null,
+            align: "top",
+            anchor: "end",
+            offset: 6,
+            color: "#0f172a",
+            font: {
+              family: "'Plus Jakarta Sans', sans-serif",
+              weight: "700",
+              size: 11.5
+            },
+            formatter: (value) => value !== null ? `${value.toFixed(2)}%` : ""
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            border: { display: false },
+            ticks: {
+              color: "#64748b",
+              font: {
+                family: "'Plus Jakarta Sans', sans-serif",
+                size: 11.5,
+                weight: "500"
+              }
+            }
+          },
+          y: {
+            min: Math.max(0, minVal),
+            max: Math.min(100, maxVal),
+            border: { display: false },
+            grid: {
+              color: "#e2e8f0",
+              tickLength: 0
+            },
+            ticks: {
+              color: "#64748b",
+              padding: 10,
+              font: {
+                family: "'Plus Jakarta Sans', sans-serif",
+                size: 11.5
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  function renderDashboard() {
+    const selBulan = document.getElementById("filterBulan").value;
+    const selSidang = document.getElementById("filterSidang").value;
+    const selKategori = document.getElementById("filterKategori").value;
+
+    const monthCategoryRows = allData
+      .filter(d => d.Bulan === selBulan)
+      .filter(d => selKategori === "Semua" || d.Kategori === selKategori);
+
+    const top3Overall = [...monthCategoryRows].sort((a, b) => b.Kehadiran - a.Kehadiran);
+    const top3Pagi = monthCategoryRows
+      .filter(d => d.Sidang.toLowerCase() === "pagi")
+      .sort((a, b) => b.Kehadiran - a.Kehadiran);
+    const top3Petang = monthCategoryRows
+      .filter(d => d.Sidang.toLowerCase() === "petang")
+      .sort((a, b) => b.Kehadiran - a.Kehadiran);
+
+    renderRankList("top3OverallList", top3Overall, "best");
+    renderRankList("top3PagiList", top3Pagi, "best");
+    renderRankList("top3PetangList", top3Petang, "best");
+
+    const filteredRows = monthCategoryRows
+      .filter(d => selSidang === "Semua" || d.Sidang === selSidang)
+      .sort((a, b) => b.Kehadiran - a.Kehadiran);
+
+    const top3Lowest = [...filteredRows].sort((a, b) => a.Kehadiran - b.Kehadiran);
+    renderRankList("top3LowestList", top3Lowest, "low");
+
+    const avgCurrent = filteredRows.length > 0
+      ? filteredRows.reduce((sum, item) => sum + item.Kehadiran, 0) / filteredRows.length
+      : 0;
+
+    const filteredForMonthlyStats = allData
+      .filter(d => selSidang === "Semua" || d.Sidang === selSidang)
+      .filter(d => selKategori === "Semua" || d.Kategori === selKategori);
+
+    const monthGroups = {};
+    filteredForMonthlyStats.forEach(item => {
+      if (!monthGroups[item.Bulan]) monthGroups[item.Bulan] = [];
+      monthGroups[item.Bulan].push(item.Kehadiran);
+    });
+
+    let maxMonth = { bulan: "-", avg: -1 };
+    let minMonth = { bulan: "-", avg: 101 };
+
+    Object.entries(monthGroups).forEach(([bulan, scores]) => {
+      const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+      if (avg > maxMonth.avg) maxMonth = { bulan, avg };
+      if (avg < minMonth.avg) minMonth = { bulan, avg };
+    });
+
+    document.getElementById("kpiAvgLabel").textContent = `PURATA KEHADIRAN (${selBulan.toUpperCase()})`;
+    document.getElementById("kpiAvgValue").textContent = `${avgCurrent.toFixed(2)}%`;
+
+    document.getElementById("kpiMaxValue").textContent = maxMonth.avg >= 0 ? `${maxMonth.avg.toFixed(2)}%` : "0.00%";
+    document.getElementById("kpiMaxMonth").textContent = maxMonth.bulan;
+
+    document.getElementById("kpiMinValue").textContent = minMonth.avg <= 100 ? `${minMonth.avg.toFixed(2)}%` : "0.00%";
+    document.getElementById("kpiMinMonth").textContent = minMonth.bulan;
+
+    document.getElementById("kpiClassCount").textContent = filteredRows.length;
+
+    const labelSidang = selSidang === "Semua" ? "Semua Sidang" : `Sidang ${selSidang}`;
+    const labelKategori = selKategori === "Semua" ? "Semua Kategori" : selKategori;
+    document.getElementById("chartSubtitle").textContent = `${labelSidang} • ${labelKategori}`;
+    document.getElementById("tableSubtitle").textContent = `${selBulan} • ${labelSidang}`;
+
+    renderTrendChart(monthGroups, selBulan);
+    kemasKiniInfoCetakan();
+
+    const tbody = document.getElementById("tableBody");
+    if (filteredRows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Tiada rekod kehadiran dijumpai untuk pilihan ini.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filteredRows.map((row, index) => `
+      <tr>
+        <td class="col-bil">${index + 1}</td>
+        <td class="col-kelas">${row.Kelas}</td>
+        <td>${row.Kategori}</td>
+        <td>${row.Sidang}</td>
+        <td class="col-kehadiran">${row.Kehadiran.toFixed(2)}%</td>
+      </tr>
+    `).join("");
+  }
+
+  initDashboard();
+</script>
+
+</body>
+</html>
